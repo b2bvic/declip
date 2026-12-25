@@ -15,7 +15,7 @@ dependencies = ["click>=8.1", "rich>=13.7", "platformdirs>=4"]
 mac = ["mlx-whisper>=0.4.3; sys_platform == 'darwin' and platform_machine == 'arm64'"]
 cpu = ["faster-whisper>=1.2.1"]
 cuda = ["faster-whisper>=1.2.1", "nvidia-cublas-cu12; sys_platform != 'darwin'", "nvidia-cudnn-cu12>=9,<10; sys_platform != 'darwin'"]
-dev = ["pytest", "ruff", "pip-audit", "pyyaml"]
+dev = ["pytest", "pytest-xdist>=3.8", "ruff", "pip-audit", "pyyaml"]
 
 [project.scripts]
 declip = "declip.cli:main"

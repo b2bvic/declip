@@ -1,5 +1,12 @@
 name: CI
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 defaults:
@@ -7,6 +14,9 @@ defaults:
     shell: bash
 env:
   HF_HUB_OFFLINE: '1'
+  HOMEBREW_NO_AUTO_UPDATE: '1'
+  HOMEBREW_NO_INSTALL_CLEANUP: '1'
+  HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: '1'
 jobs:
   test:
     strategy:
@@ -29,12 +39,12 @@ jobs:
           python-version: '3.11'
       - name: Install ffmpeg on Linux
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
       - name: Install ffmpeg on macOS
         if: runner.os == 'macOS'
         run: brew install ffmpeg
       - run: uv sync --locked --extra dev
-      - run: uv run --locked --extra dev pytest -q --require ffmpeg --require libx265 -m "not hwenc"
+      - run: uv run --locked --extra dev pytest -q --require ffmpeg --require libx265 -m "not hwenc" -n auto
       - run: uv run --locked --extra dev ruff check src tests
   install-smoke:
     strategy:
